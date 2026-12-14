@@ -1,8 +1,7 @@
 require 'rails_helper'
 
-# rubocop:disable RSpec/DescribeClass
+# rubocop:disable-next RSpec/DescribeClass
 RSpec.describe 'Pagination Redirects' do
-  # rubocop:enable RSpec/DescribeClass
   describe 'home page articles' do
     it 'renders a numbered page that has no format extension' do
       get 'http://example.com/page/2'

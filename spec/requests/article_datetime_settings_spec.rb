@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-# rubocop:disable RSpec/DescribeClass
+# rubocop:disable-next RSpec/DescribeClass
 RSpec.describe 'admin article controller set_published_at before_action set published_at' do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -85,4 +85,3 @@ RSpec.describe 'admin article controller set_published_at before_action set publ
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass
