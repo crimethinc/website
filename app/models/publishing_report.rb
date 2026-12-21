@@ -44,6 +44,22 @@ class PublishingReport
     @items_by_type ||= reportable_types.index_with { |type| items_for(type).to_a }.compact_blank
   end
 
+  def all_items = items_by_type.values.flatten
+
+  def total_count = all_items.size
+
+  def totals_by_type
+    items_by_type.transform_values(&:size)
+  end
+
+  def totals_by_month
+    all_items.map { it.published_at.strftime('%Y-%m') }.tally.sort.to_h
+  end
+
+  def totals_by_locale
+    all_items.map(&:locale).tally.sort_by { |locale, count| [-count, locale] }.to_h
+  end
+
   private
 
   def reportable_types

@@ -77,4 +77,30 @@ RSpec.describe PublishingReport do
       expect(by_slug.items_by_type).to eq(articles: [categorized])
     end
   end
+
+  describe 'tallies' do
+    before do
+      create(:article, published_at: Time.zone.parse('2025-01-05'))
+      create(:article, :spanish, published_at: Time.zone.parse('2025-01-20'))
+      create(:zine, :live, published_at: Time.zone.parse('2025-03-10'))
+    end
+
+    let(:report) { described_class.new }
+
+    it 'totals items' do
+      expect(report.total_count).to eq 3
+    end
+
+    it 'totals by type' do
+      expect(report.totals_by_type).to eq(articles: 2, zines: 1)
+    end
+
+    it 'totals by year and month, oldest first' do
+      expect(report.totals_by_month).to eq('2025-01' => 2, '2025-03' => 1)
+    end
+
+    it 'totals by locale, most first' do
+      expect(report.totals_by_locale).to eq('en' => 2, 'es' => 1)
+    end
+  end
 end
