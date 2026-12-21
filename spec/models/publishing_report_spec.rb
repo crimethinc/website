@@ -184,6 +184,16 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#link_to_item' do
+    it 'escapes backslashes, brackets, and pipes in the title' do
+      article = create(:article, title: 'a\\b [c] d|e')
+
+      link = described_class.new.link_to_item(article)
+
+      expect(link).to eq "[a\\\\b \\[c\\] d\\|e](https://crimethinc.com#{article.path})"
+    end
+  end
+
   describe '#articles_by_page_views' do
     it 'lists articles, translations included, most viewed first' do
       least   = create(:article, page_views: 5)

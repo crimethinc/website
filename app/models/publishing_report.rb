@@ -138,7 +138,8 @@ class PublishingReport
   end
 
   def link_to_item item
-    title = item.name.to_s.gsub('[', '\[').gsub(']', '\]').gsub('|', '\|')
+    # Backslash-escape markdown characters that would break the link or a table row.
+    title = item.name.to_s.gsub(/[\\\[\]|]/) { "\\#{it}" }
     "[#{title}](#{SITE_URL}#{item.path})"
   end
 
