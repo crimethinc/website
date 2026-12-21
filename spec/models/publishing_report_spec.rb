@@ -153,9 +153,9 @@ RSpec.describe PublishingReport do
     end
 
     it 'renders a section of links per type' do
-      expect(markdown).to include '## Articles (1)'
+      expect(markdown).to include '## Articles (1/0)'
       expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path})\n"
-      expect(markdown).to include '## Zines (1)'
+      expect(markdown).to include '## Zines (1/0)'
       expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
     end
 

@@ -37,7 +37,7 @@
 <% end -%>
 <% entries_by_type.each do |type, entries| -%>
 
-## <%= type_label(type) %> (<%= items_by_type[type].size %>)
+## <%= type_label(type) %> (<%= totals_by_type[type][:english] %>/<%= totals_by_type[type][:translations] %>)
 
 <% entries.each do |item, translations| -%>
 - <%= link_to_item(item) %><%= locale_suffix(item) %>
