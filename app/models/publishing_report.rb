@@ -77,8 +77,16 @@ class PublishingReport
     items_by_month.transform_values { english_and_translation_counts(it) }
   end
 
+  # Items of every type, grouped by locale, most items first, oldest first within.
+  def items_by_locale
+    @items_by_locale ||= all_items.sort_by { [it.published_at, it.class.name, it.id] }
+                                  .group_by(&:locale)
+                                  .sort_by { |locale, items| [-items.size, locale] }
+                                  .to_h
+  end
+
   def totals_by_locale
-    all_items.map(&:locale).tally.sort_by { |locale, count| [-count, locale] }.to_h
+    items_by_locale.transform_values(&:size)
   end
 
   def to_markdown
@@ -130,6 +138,8 @@ class PublishingReport
   def type_anchor(type) = "type-#{type}"
 
   def month_anchor(month) = "month-#{month}"
+
+  def locale_anchor(locale) = "locale-#{locale}"
 
   private
 

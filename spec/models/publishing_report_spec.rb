@@ -124,6 +124,18 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#items_by_locale' do
+    it 'groups items of all types by locale, most items first, oldest first within' do
+      zine    = create(:zine, :live, published_at: Time.zone.parse('2025-01-03'))
+      article = create(:article, published_at: Time.zone.parse('2025-01-05'))
+      spanish = create(:article, :spanish, published_at: Time.zone.parse('2025-01-01'))
+
+      report = described_class.new
+
+      expect(report.items_by_locale).to eq('en' => [zine, article], 'es' => [spanish])
+    end
+  end
+
   describe '#articles_by_page_views' do
     it 'lists articles, translations included, most viewed first' do
       least   = create(:article, page_views: 5)
@@ -184,14 +196,17 @@ RSpec.describe PublishingReport do
       expect(report.filter_descriptions).to eq ['Locales: en, es', 'Tags: Prisons']
     end
 
-    it 'separates totals, type sections, month sections, and page views with horizontal rules' do
-      sections = markdown.split("\n\n---\n\n")
+    it 'separates totals, type, month, and locale sections, and page views with horizontal rules' do
+      sections       = markdown.split("\n\n---\n\n")
+      first_headings = sections.map { it[/^## .*$/] }
 
-      expect(sections.size).to eq 4
-      expect(sections[0]).to include '## Totals'
-      expect(sections[1]).to include '## Articles (1/0)'
-      expect(sections[2]).to include '## 2025-01 (1/0)'
-      expect(sections[3]).to start_with '## Articles by page views'
+      expect(first_headings).to eq [
+        '## Totals',
+        '## Articles (1/0)',
+        '## 2025-01 (1/0)',
+        '## EN (2)',
+        '## Articles by page views'
+      ]
     end
 
     it 'renders tallies' do
@@ -226,6 +241,11 @@ RSpec.describe PublishingReport do
     it 'links each month in the tally to its section' do
       expect(markdown).to include '| [2025-01](#month-2025-01) | 1 | 0 |'
       expect(markdown).to include "<a id=\"month-2025-01\"></a>\n\n## 2025-01 (1/0)"
+    end
+
+    it 'links each upcased locale in the tally to its section' do
+      expect(markdown).to include '| [EN](#locale-en) | 2 |'
+      expect(markdown).to include "<a id=\"locale-en\"></a>\n\n## EN (2)"
     end
 
     it 'renders translations as a nested list under their original' do
