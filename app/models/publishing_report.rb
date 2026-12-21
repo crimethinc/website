@@ -59,11 +59,12 @@ class PublishingReport
   def total_count = all_items.size
 
   def totals_by_type
-    items_by_type.transform_values(&:size)
+    items_by_type.transform_values { english_and_translation_counts(it) }
   end
 
   def totals_by_month
-    all_items.map { it.published_at.strftime('%Y-%m') }.tally.sort.to_h
+    items_by_month = all_items.group_by { it.published_at.strftime('%Y-%m') }.sort.to_h
+    items_by_month.transform_values { english_and_translation_counts(it) }
   end
 
   def totals_by_locale
@@ -100,6 +101,11 @@ class PublishingReport
   def type_label(type) = type.to_s.titleize
 
   private
+
+  def english_and_translation_counts items
+    english_count = items.count { it.locale == 'en' }
+    { english: english_count, translations: items.size - english_count }
+  end
 
   def entries_for items
     item_ids     = items.to_set(&:id)

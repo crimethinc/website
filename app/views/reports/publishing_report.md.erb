@@ -14,18 +14,18 @@
 
 ### By type
 
-| Type | Count |
-|:-----|------:|
-<% totals_by_type.each do |type, count| -%>
-| <%= type_label(type) %> | <%= count %> |
+| Type | English | Translations |
+|:-----|--------:|-------------:|
+<% totals_by_type.each do |type, counts| -%>
+| <%= type_label(type) %> | <%= counts[:english] %> | <%= counts[:translations] %> |
 <% end -%>
 
 ### By month
 
-| Month | Count |
-|:------|------:|
-<% totals_by_month.each do |month, count| -%>
-| <%= month %> | <%= count %> |
+| Month | English | Translations |
+|:------|--------:|-------------:|
+<% totals_by_month.each do |month, counts| -%>
+| <%= month %> | <%= counts[:english] %> | <%= counts[:translations] %> |
 <% end -%>
 
 ### By locale

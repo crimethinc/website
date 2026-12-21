@@ -112,12 +112,18 @@ RSpec.describe PublishingReport do
       expect(report.total_count).to eq 3
     end
 
-    it 'totals by type' do
-      expect(report.totals_by_type).to eq(articles: 2, zines: 1)
+    it 'totals English and translations by type' do
+      expect(report.totals_by_type).to eq(
+        articles: { english: 1, translations: 1 },
+        zines:    { english: 1, translations: 0 }
+      )
     end
 
-    it 'totals by year and month, oldest first' do
-      expect(report.totals_by_month).to eq('2025-01' => 2, '2025-03' => 1)
+    it 'totals English and translations by year and month, oldest first' do
+      expect(report.totals_by_month).to eq(
+        '2025-01' => { english: 1, translations: 1 },
+        '2025-03' => { english: 1, translations: 0 }
+      )
     end
 
     it 'totals by locale, most first' do
@@ -142,7 +148,8 @@ RSpec.describe PublishingReport do
     end
 
     it 'renders tallies' do
-      expect(markdown).to include '| Articles | 1 |'
+      expect(markdown).to include '| Type | English | Translations |'
+      expect(markdown).to include '| Articles | 1 | 0 |'
     end
 
     it 'renders a section of links per type' do
