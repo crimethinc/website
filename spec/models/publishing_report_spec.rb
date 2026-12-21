@@ -78,6 +78,27 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#entries_by_type' do
+    it 'nests translations under their original' do
+      original    = create(:article, published_at: Time.zone.parse('2025-01-05'))
+      other       = create(:article, published_at: Time.zone.parse('2025-01-06'))
+      translation = create(:article, :spanish, canonical_id: original.id, published_at: Time.zone.parse('2025-01-07'))
+
+      report = described_class.new
+
+      expect(report.entries_by_type[:articles]).to eq [[original, [translation]], [other, []]]
+    end
+
+    it 'lists a translation on its own when its original is not in the report' do
+      original    = create(:article, published_at: Time.zone.parse('2025-01-05'))
+      translation = create(:article, :spanish, canonical_id: original.id, published_at: Time.zone.parse('2025-01-07'))
+
+      report = described_class.new(locales: %w[es])
+
+      expect(report.entries_by_type[:articles]).to eq [[translation, []]]
+    end
+  end
+
   describe 'tallies' do
     before do
       create(:article, published_at: Time.zone.parse('2025-01-05'))
@@ -129,6 +150,15 @@ RSpec.describe PublishingReport do
       expect(markdown).to include "- 2025-01-05 [Burn \\[it\\] down](https://crimethinc.com#{article.path}) (en)"
       expect(markdown).to include '## Zines (1)'
       expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
+    end
+
+    it 'renders translations as a nested list under their original' do
+      translation = create(:article, :spanish,
+                           canonical_id: article.id,
+                           published_at: Time.zone.parse('2025-01-06'),
+                           title:        'Quemarlo')
+
+      expect(markdown).to include "  - 2025-01-06 [Quemarlo](https://crimethinc.com#{translation.path}) (es)"
     end
   end
 end

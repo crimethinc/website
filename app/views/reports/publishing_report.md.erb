@@ -35,11 +35,14 @@
 <% totals_by_locale.each do |locale, count| -%>
 | <%= locale %> | <%= count %> |
 <% end -%>
-<% items_by_type.each do |type, items| -%>
+<% entries_by_type.each do |type, entries| -%>
 
-## <%= type_label(type) %> (<%= items.size %>)
+## <%= type_label(type) %> (<%= items_by_type[type].size %>)
 
-<% items.each do |item| -%>
+<% entries.each do |item, translations| -%>
 - <%= item.published_at.to_date.iso8601 %> <%= link_to_item(item) %> (<%= item.locale %>)
+<% translations.each do |translation| -%>
+  - <%= translation.published_at.to_date.iso8601 %> <%= link_to_item(translation) %> (<%= translation.locale %>)
+<% end -%>
 <% end -%>
 <% end -%>

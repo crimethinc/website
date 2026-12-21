@@ -48,6 +48,12 @@ class PublishingReport
     @items_by_type ||= reportable_types.index_with { |type| items_for(type).to_a }.compact_blank
   end
 
+  # Each type's items as [item, translations] pairs. Translations nest under
+  # their original when the original is in the report; otherwise they stand alone.
+  def entries_by_type
+    @entries_by_type ||= items_by_type.transform_values { entries_for(it) }
+  end
+
   def all_items = items_by_type.values.flatten
 
   def total_count = all_items.size
@@ -94,6 +100,17 @@ class PublishingReport
   def type_label(type) = type.to_s.titleize
 
   private
+
+  def entries_for items
+    item_ids     = items.to_set(&:id)
+    translations = items.select { item_ids.include?(it.canonical_id) }
+    originals    = items - translations
+    translations_by_original_id = translations.group_by(&:canonical_id)
+
+    originals.map do |original|
+      [original, translations_by_original_id.fetch(original.id, [])]
+    end
+  end
 
   def reportable_types
     selected = TYPES.keys & types
