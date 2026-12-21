@@ -159,6 +159,15 @@ RSpec.describe PublishingReport do
       expect(report.filter_descriptions).to eq ['Locales: en, es', 'Tags: Prisons']
     end
 
+    it 'separates totals, sections, and page views with horizontal rules' do
+      sections = markdown.split("\n\n---\n\n")
+
+      expect(sections.size).to eq 3
+      expect(sections[0]).to include '## Totals'
+      expect(sections[1]).to start_with '## Articles (1/0)'
+      expect(sections[2]).to start_with '## Articles by page views'
+    end
+
     it 'renders tallies' do
       expect(markdown).to include '| Type | English | Translations |'
       expect(markdown).to include '| Articles | 1 | 0 |'

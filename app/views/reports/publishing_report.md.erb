@@ -35,6 +35,10 @@
 <% totals_by_locale.each do |locale, count| -%>
 | <%= locale %> | <%= count %> |
 <% end -%>
+<% if entries_by_type.any? -%>
+
+---
+<% end -%>
 <% entries_by_type.each do |type, entries| -%>
 
 ## <%= type_label(type) %> (<%= totals_by_type[type][:english] %>/<%= totals_by_type[type][:translations] %>)
@@ -47,6 +51,8 @@
 <% end -%>
 <% end -%>
 <% if articles_by_page_views.any? -%>
+
+---
 
 ## Articles by page views
 
