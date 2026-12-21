@@ -1,18 +1,11 @@
 # CrimethInc. Publishing Report
 
 <%= date_range_description %>
+<% if filter_descriptions.any? -%>
 
-<% if types.sort != TYPES.keys.sort -%>
-- Types: <%= types.map { type_label(it) }.join(', ') %>
+<% filter_descriptions.each do |description| -%>
+- <%= description %>
 <% end -%>
-<% if locales.any? -%>
-- Locales: <%= locales.join(', ') %>
-<% end -%>
-<% if tags.any? -%>
-- Tags: <%= tags.join(', ') %>
-<% end -%>
-<% if categories.any? -%>
-- Categories: <%= categories.join(', ') %>
 <% end -%>
 
 ## Totals

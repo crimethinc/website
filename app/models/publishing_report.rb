@@ -77,6 +77,15 @@ class PublishingReport
     "From #{from.iso8601} through #{to.iso8601}"
   end
 
+  def filter_descriptions
+    descriptions = []
+    descriptions << "Types: #{types.map { type_label(it) }.join(', ')}" if types.sort != TYPES.keys.sort
+    descriptions << "Locales: #{locales.join(', ')}" if locales.any?
+    descriptions << "Tags: #{tags.join(', ')}" if tags.any?
+    descriptions << "Categories: #{categories.join(', ')}" if categories.any?
+    descriptions
+  end
+
   def link_to_item item
     title = item.name.to_s.gsub('[', '\[').gsub(']', '\]')
     "[#{title}](#{SITE_URL}#{item.path})"

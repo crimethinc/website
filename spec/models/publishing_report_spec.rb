@@ -114,6 +114,12 @@ RSpec.describe PublishingReport do
       expect(markdown).to include 'From 2025-01-01'
     end
 
+    it 'lists only the filters that were given' do
+      report = described_class.new(locales: %w[en es], tags: ['Prisons'])
+
+      expect(report.filter_descriptions).to eq ['Locales: en, es', 'Tags: Prisons']
+    end
+
     it 'renders tallies' do
       expect(markdown).to include '| Articles | 1 |'
     end
