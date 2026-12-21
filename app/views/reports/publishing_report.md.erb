@@ -40,9 +40,9 @@
 ## <%= type_label(type) %> (<%= items_by_type[type].size %>)
 
 <% entries.each do |item, translations| -%>
-- <%= link_to_item(item) %> (<%= item.locale %>)
+- <%= link_to_item(item) %><%= locale_suffix(item) %>
 <% translations.each do |translation| -%>
-  - <%= link_to_item(translation) %> (<%= translation.locale %>)
+  - <%= link_to_item(translation) %><%= locale_suffix(translation) %>
 <% end -%>
 <% end -%>
 <% end -%>

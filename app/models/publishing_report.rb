@@ -98,6 +98,12 @@ class PublishingReport
     "[#{title}](#{SITE_URL}#{item.path})"
   end
 
+  def locale_suffix item
+    return '' if item.locale == 'en'
+
+    " (#{item.locale.upcase})"
+  end
+
   def type_label(type) = type.to_s.titleize
 
   private

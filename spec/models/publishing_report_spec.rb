@@ -154,7 +154,7 @@ RSpec.describe PublishingReport do
 
     it 'renders a section of links per type' do
       expect(markdown).to include '## Articles (1)'
-      expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path}) (en)"
+      expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path})\n"
       expect(markdown).to include '## Zines (1)'
       expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
     end
@@ -165,7 +165,7 @@ RSpec.describe PublishingReport do
                            published_at: Time.zone.parse('2025-01-06'),
                            title:        'Quemarlo')
 
-      expect(markdown).to include "\n  - [Quemarlo](https://crimethinc.com#{translation.path}) (es)"
+      expect(markdown).to include "\n  - [Quemarlo](https://crimethinc.com#{translation.path}) (ES)\n"
     end
   end
 end
