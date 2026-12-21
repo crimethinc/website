@@ -1,0 +1,52 @@
+# CrimethInc. Publishing Report
+
+<%= date_range_description %>
+
+<% if types.sort != TYPES.keys.sort -%>
+- Types: <%= types.map { type_label(it) }.join(', ') %>
+<% end -%>
+<% if locales.any? -%>
+- Locales: <%= locales.join(', ') %>
+<% end -%>
+<% if tags.any? -%>
+- Tags: <%= tags.join(', ') %>
+<% end -%>
+<% if categories.any? -%>
+- Categories: <%= categories.join(', ') %>
+<% end -%>
+
+## Totals
+
+<%= total_count %> published items
+
+### By type
+
+| Type | Count |
+|:-----|------:|
+<% totals_by_type.each do |type, count| -%>
+| <%= type_label(type) %> | <%= count %> |
+<% end -%>
+
+### By month
+
+| Month | Count |
+|:------|------:|
+<% totals_by_month.each do |month, count| -%>
+| <%= month %> | <%= count %> |
+<% end -%>
+
+### By locale
+
+| Locale | Count |
+|:-------|------:|
+<% totals_by_locale.each do |locale, count| -%>
+| <%= locale %> | <%= count %> |
+<% end -%>
+<% items_by_type.each do |type, items| -%>
+
+## <%= type_label(type) %> (<%= items.size %>)
+
+<% items.each do |item| -%>
+- <%= item.published_at.to_date.iso8601 %> <%= link_to_item(item) %> (<%= item.locale %>)
+<% end -%>
+<% end -%>

@@ -29,6 +29,10 @@ class PublishingReport
     zines
   ].freeze
 
+  SITE_URL = 'https://crimethinc.com'.freeze
+
+  TEMPLATE_PATH = Rails.root.join('app/views/reports/publishing_report.md.erb')
+
   attr_reader :categories, :from, :locales, :tags, :to, :types
 
   def initialize categories: [], from: nil, locales: [], tags: [], to: nil, types: TYPES.keys
@@ -59,6 +63,26 @@ class PublishingReport
   def totals_by_locale
     all_items.map(&:locale).tally.sort_by { |locale, count| [-count, locale] }.to_h
   end
+
+  def to_markdown
+    template = File.read(TEMPLATE_PATH)
+    ERB.new(template, trim_mode: '-').result(binding)
+  end
+
+  def date_range_description
+    return 'All time' if from.nil? && to.nil?
+    return "From #{from.iso8601}" if to.nil?
+    return "Through #{to.iso8601}" if from.nil?
+
+    "From #{from.iso8601} through #{to.iso8601}"
+  end
+
+  def link_to_item item
+    title = item.name.to_s.gsub('[', '\[').gsub(']', '\]')
+    "[#{title}](#{SITE_URL}#{item.path})"
+  end
+
+  def type_label(type) = type.to_s.titleize
 
   private
 

@@ -103,4 +103,26 @@ RSpec.describe PublishingReport do
       expect(report.totals_by_locale).to eq('en' => 2, 'es' => 1)
     end
   end
+
+  describe '#to_markdown' do
+    let!(:article) { create(:article, title: 'Burn [it] down', published_at: Time.zone.parse('2025-01-05')) }
+    let!(:zine)    { create(:zine, :live, title: 'Fire', subtitle: nil, slug: 'fire') }
+    let(:markdown) { described_class.new(from: Date.new(2025, 1, 1)).to_markdown }
+
+    it 'renders a title and the date range' do
+      expect(markdown).to include '# CrimethInc. Publishing Report'
+      expect(markdown).to include 'From 2025-01-01'
+    end
+
+    it 'renders tallies' do
+      expect(markdown).to include '| Articles | 1 |'
+    end
+
+    it 'renders a section of links per type' do
+      expect(markdown).to include '## Articles (1)'
+      expect(markdown).to include "- 2025-01-05 [Burn \\[it\\] down](https://crimethinc.com#{article.path}) (en)"
+      expect(markdown).to include '## Zines (1)'
+      expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
+    end
+  end
 end
