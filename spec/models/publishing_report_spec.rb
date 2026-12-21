@@ -250,7 +250,7 @@ RSpec.describe PublishingReport do
 
       expect(first_headings).to eq [
         '## Totals',
-        '## [Articles](https://crimethinc.com/) (1/0)',
+        '## Articles (1/0)',
         '## 2025-01 (1/0)',
         '## EN (2)',
         '## Articles by page views'
@@ -266,10 +266,10 @@ RSpec.describe PublishingReport do
       expect(markdown).to include '| [Zines](https://crimethinc.com/zines) | 1 | 0 |'
     end
 
-    it 'renders a section of links per type, with the heading linked to its page on the site' do
-      expect(markdown).to include '## [Articles](https://crimethinc.com/) (1/0)'
+    it 'renders a section of links per type, with an unlinked heading' do
+      expect(markdown).to include "\n## Articles (1/0)\n"
       expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path})\n"
-      expect(markdown).to include '## [Zines](https://crimethinc.com/zines) (1/0)'
+      expect(markdown).to include "\n## Zines (1/0)\n"
       expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
     end
 
