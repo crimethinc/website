@@ -136,6 +136,42 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#type_url' do
+    it 'links a type to its index page on the site' do
+      report = described_class.new
+
+      expect(report.type_url(:zines)).to eq 'https://crimethinc.com/zines'
+      expect(report.type_url(:episodes)).to eq 'https://crimethinc.com/podcasts'
+      expect(report.type_url(:definitions)).to eq 'https://crimethinc.com/books/contradictionary/definitions'
+    end
+
+    it 'has no link for pages, which have no index page' do
+      expect(described_class.new.type_url(:pages)).to be_nil
+    end
+
+    it 'links articles to the home page by default' do
+      expect(described_class.new.type_url(:articles)).to eq 'https://crimethinc.com/'
+    end
+
+    it 'links articles to the year archive when the report covers one whole year' do
+      report = described_class.new(from: Date.new(2025, 1, 1), to: Date.new(2025, 12, 31))
+
+      expect(report.type_url(:articles)).to eq 'https://crimethinc.com/2025'
+    end
+
+    it 'links articles to the month archive when the report covers one whole month' do
+      report = described_class.new(from: Date.new(2025, 3, 1), to: Date.new(2025, 3, 31))
+
+      expect(report.type_url(:articles)).to eq 'https://crimethinc.com/2025/03'
+    end
+
+    it 'links articles to the home page for any other date range' do
+      report = described_class.new(from: Date.new(2025, 3, 1), to: Date.new(2025, 6, 30))
+
+      expect(report.type_url(:articles)).to eq 'https://crimethinc.com/'
+    end
+  end
+
   describe '#articles_by_page_views' do
     it 'lists articles, translations included, most viewed first' do
       least   = create(:article, page_views: 5)
@@ -202,7 +238,7 @@ RSpec.describe PublishingReport do
 
       expect(first_headings).to eq [
         '## Totals',
-        '## Articles (1/0)',
+        '## [Articles](https://crimethinc.com/) (1/0)',
         '## 2025-01 (1/0)',
         '## EN (2)',
         '## Articles by page views'
@@ -213,10 +249,15 @@ RSpec.describe PublishingReport do
       expect(markdown).to include '| Type | English | Translations |'
     end
 
-    it 'renders a section of links per type' do
-      expect(markdown).to include '## Articles (1/0)'
+    it 'links each type in the tally to its page on the site' do
+      expect(markdown).to include '| [Articles](https://crimethinc.com/) | 1 | 0 |'
+      expect(markdown).to include '| [Zines](https://crimethinc.com/zines) | 1 | 0 |'
+    end
+
+    it 'renders a section of links per type, with the heading linked to its page on the site' do
+      expect(markdown).to include '## [Articles](https://crimethinc.com/) (1/0)'
       expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path})\n"
-      expect(markdown).to include '## Zines (1/0)'
+      expect(markdown).to include '## [Zines](https://crimethinc.com/zines) (1/0)'
       expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
     end
 

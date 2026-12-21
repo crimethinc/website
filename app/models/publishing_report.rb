@@ -14,6 +14,21 @@ class PublishingReport
     zines:       Zine
   }.freeze
 
+  # Index page paths on the site. Articles are handled in #type_url.
+  # Pages have no index page.
+  TYPE_PATHS = {
+    books:       '/books',
+    definitions: '/books/contradictionary/definitions',
+    episodes:    '/podcasts',
+    issues:      '/journals',
+    journals:    '/journals',
+    logos:       '/logos',
+    posters:     '/posters',
+    stickers:    '/stickers',
+    videos:      '/videos',
+    zines:       '/zines'
+  }.freeze
+
   CATEGORIZABLE_TYPES = %i[articles].freeze
 
   TAGGABLE_TYPES = %i[
@@ -135,7 +150,31 @@ class PublishingReport
 
   def type_label(type) = type.to_s.titleize
 
+  def type_url type
+    return "#{SITE_URL}#{articles_archive_path}" if type == :articles
+    return if TYPE_PATHS.exclude?(type)
+
+    "#{SITE_URL}#{TYPE_PATHS.fetch(type)}"
+  end
+
+  def type_link type
+    url = type_url(type)
+    return type_label(type) if url.nil?
+
+    "[#{type_label(type)}](#{url})"
+  end
+
   private
+
+  # The site's article archive for the report's date range, when it is exactly
+  # one whole year or one whole month. Otherwise the home page.
+  def articles_archive_path
+    return '/' if from.nil? || to.nil?
+    return from.strftime('/%Y') if from == from.beginning_of_year && to == from.end_of_year
+    return from.strftime('/%Y/%m') if from == from.beginning_of_month && to == from.end_of_month
+
+    '/'
+  end
 
   def english_and_translation_counts items
     english_count = items.count { it.locale == 'en' }
