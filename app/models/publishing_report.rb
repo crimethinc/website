@@ -157,6 +157,14 @@ class PublishingReport
     "#{SITE_URL}#{TYPE_PATHS.fetch(type)}"
   end
 
+  def locale_link locale
+    label = locale.upcase
+    slug  = language_page_slugs[locale]
+    return label if slug.nil?
+
+    "[#{label}](#{SITE_URL}/languages/#{slug})"
+  end
+
   def type_link type
     url = type_url(type)
     return type_label(type) if url.nil?
@@ -165,6 +173,16 @@ class PublishingReport
   end
 
   private
+
+  # Locale abbreviation => slug, for locales whose slug resolves to a
+  # /languages/:locale page on the site.
+  def language_page_slugs
+    @language_page_slugs ||= Locale.unscoped.each_with_object({}) do |locale, slugs|
+      next if LocaleService.find(locale: locale.slug).nil?
+
+      slugs[locale.abbreviation] = locale.slug
+    end
+  end
 
   # The site's article archive for the report's date range, when it is exactly
   # one whole year or one whole month. Otherwise the home page.

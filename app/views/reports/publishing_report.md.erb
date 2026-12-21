@@ -33,7 +33,7 @@
 | Locale | Count |
 |:-------|------:|
 <% totals_by_locale.each do |locale, count| -%>
-| <%= locale.upcase %> | <%= count %> |
+| <%= locale_link(locale) %> | <%= count %> |
 <% end -%>
 <% if entries_by_type.any? -%>
 

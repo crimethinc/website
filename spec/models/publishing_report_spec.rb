@@ -172,6 +172,18 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#locale_link' do
+    it 'links an upcased locale to its language page on the site' do
+      create(:locale, :es)
+
+      expect(described_class.new.locale_link('es')).to eq '[ES](https://crimethinc.com/languages/espanol)'
+    end
+
+    it 'shows an upcased locale without a link when the site has no page for it' do
+      expect(described_class.new.locale_link('xx')).to eq 'XX'
+    end
+  end
+
   describe '#articles_by_page_views' do
     it 'lists articles, translations included, most viewed first' do
       least   = create(:article, page_views: 5)
@@ -276,6 +288,10 @@ RSpec.describe PublishingReport do
 
     it 'renders months in the tally without links' do
       expect(markdown).to include '| 2025-01 | 1 | 0 |'
+    end
+
+    it 'links each locale in the tally to its language page on the site' do
+      expect(markdown).to include '| [EN](https://crimethinc.com/languages/english) | 2 |'
     end
 
     it 'has no in-document anchors' do
