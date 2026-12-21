@@ -1,0 +1,80 @@
+require 'rails_helper'
+
+RSpec.describe PublishingReport do
+  describe '#items_by_type' do
+    it 'lists published, live items oldest first within each type' do
+      newer = create(:article, published_at: Time.zone.parse('2026-03-01'))
+      older = create(:article, published_at: Time.zone.parse('2026-01-01'))
+      create(:article, publication_status: 'draft', published_at: Time.zone.parse('2026-02-01'))
+      create(:article, published_at: 1.day.from_now)
+
+      report = described_class.new
+
+      expect(report.items_by_type[:articles]).to eq [older, newer]
+    end
+
+    it 'leaves out types with no items' do
+      create(:article)
+
+      report = described_class.new
+
+      expect(report.items_by_type.keys).to eq [:articles]
+    end
+
+    it 'filters by a from/to date range, inclusive of whole days' do
+      create(:article, published_at: Time.zone.parse('2024-12-31 23:00'))
+      first  = create(:article, published_at: Time.zone.parse('2025-01-01 00:00'))
+      last   = create(:article, published_at: Time.zone.parse('2025-12-31 23:00'))
+      create(:article, published_at: Time.zone.parse('2026-01-01 00:00'))
+
+      report = described_class.new(from: Date.new(2025, 1, 1), to: Date.new(2025, 12, 31))
+
+      expect(report.items_by_type[:articles]).to eq [first, last]
+    end
+
+    it 'filters by type' do
+      create(:article)
+      zine = create(:zine, :live)
+
+      report = described_class.new(types: %i[zines])
+
+      expect(report.items_by_type).to eq(zines: [zine])
+    end
+
+    it 'filters by locale' do
+      create(:article)
+      spanish = create(:article, :spanish)
+
+      report = described_class.new(locales: %w[es])
+
+      expect(report.items_by_type).to eq(articles: [spanish])
+    end
+
+    it 'filters by tag name or slug, dropping types that cannot be tagged' do
+      tag    = Tag.create!(name: 'Prisons')
+      tagged = create(:article)
+      tag.assign_to!(tagged)
+      create(:article)
+      create(:episode)
+
+      by_name = described_class.new(tags: ['Prisons'])
+      by_slug = described_class.new(tags: [tag.slug])
+
+      expect(by_name.items_by_type).to eq(articles: [tagged])
+      expect(by_slug.items_by_type).to eq(articles: [tagged])
+    end
+
+    it 'filters by category name or slug, dropping types that cannot be categorized' do
+      category    = create(:category, name: 'Analysis')
+      categorized = create(:article, categories: [category])
+      create(:article)
+      create(:zine, :live)
+
+      by_name = described_class.new(categories: ['Analysis'])
+      by_slug = described_class.new(categories: [category.slug])
+
+      expect(by_name.items_by_type).to eq(articles: [categorized])
+      expect(by_slug.items_by_type).to eq(articles: [categorized])
+    end
+  end
+end

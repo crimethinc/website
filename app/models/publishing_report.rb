@@ -1,0 +1,75 @@
+class PublishingReport
+  TYPES = {
+    articles:    Article,
+    books:       Book,
+    definitions: Definition,
+    episodes:    Episode,
+    issues:      Issue,
+    journals:    Journal,
+    logos:       Logo,
+    pages:       Page,
+    posters:     Poster,
+    stickers:    Sticker,
+    videos:      Video,
+    zines:       Zine
+  }.freeze
+
+  CATEGORIZABLE_TYPES = %i[articles].freeze
+
+  TAGGABLE_TYPES = %i[
+    articles
+    books
+    issues
+    journals
+    logos
+    pages
+    posters
+    stickers
+    videos
+    zines
+  ].freeze
+
+  attr_reader :categories, :from, :locales, :tags, :to, :types
+
+  def initialize categories: [], from: nil, locales: [], tags: [], to: nil, types: TYPES.keys
+    @categories = categories
+    @from       = from
+    @locales    = locales
+    @tags       = tags
+    @to         = to
+    @types      = types.map(&:to_sym)
+  end
+
+  def items_by_type
+    @items_by_type ||= reportable_types.index_with { |type| items_for(type).to_a }.compact_blank
+  end
+
+  private
+
+  def reportable_types
+    selected = TYPES.keys & types
+    selected &= TAGGABLE_TYPES if tags.any?
+    selected &= CATEGORIZABLE_TYPES if categories.any?
+    selected
+  end
+
+  def items_for type
+    items = TYPES.fetch(type).unscoped.published.live
+    items = items.where(published_at: from.beginning_of_day..) if from
+    items = items.where(published_at: ..to.end_of_day) if to
+    items = items.where(locale: locales) if locales.any?
+    items = items.where(id: tagged_ids(type)) if tags.any?
+    items = items.where(id: categorized_article_ids) if categories.any?
+    items.reorder(published_at: :asc, id: :asc)
+  end
+
+  def tagged_ids type
+    matching_tags = Tag.where(name: tags).or(Tag.where(slug: tags))
+    Tagging.where(tag: matching_tags, taggable_type: TYPES.fetch(type).name).select(:taggable_id)
+  end
+
+  def categorized_article_ids
+    matching_categories = Category.where(name: categories).or(Category.where(slug: categories))
+    Categorization.where(category: matching_categories).select(:article_id)
+  end
+end
