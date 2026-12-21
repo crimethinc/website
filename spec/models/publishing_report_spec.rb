@@ -213,11 +213,6 @@ RSpec.describe PublishingReport do
       expect(markdown).to include '| Type | English | Translations |'
     end
 
-    it 'links each type in the tally to its section' do
-      expect(markdown).to include '| [Articles](#type-articles) | 1 | 0 |'
-      expect(markdown).to include "<a id=\"type-articles\"></a>\n\n## Articles (1/0)"
-    end
-
     it 'renders a section of links per type' do
       expect(markdown).to include '## Articles (1/0)'
       expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path})\n"
@@ -238,14 +233,13 @@ RSpec.describe PublishingReport do
       expect(markdown).to include "| 7 | [A \\| B](https://crimethinc.com#{translation.path}) | ES |"
     end
 
-    it 'links each month in the tally to its section' do
-      expect(markdown).to include '| [2025-01](#month-2025-01) | 1 | 0 |'
-      expect(markdown).to include "<a id=\"month-2025-01\"></a>\n\n## 2025-01 (1/0)"
+    it 'renders months in the tally without links' do
+      expect(markdown).to include '| 2025-01 | 1 | 0 |'
     end
 
-    it 'links each upcased locale in the tally to its section' do
-      expect(markdown).to include '| [EN](#locale-en) | 2 |'
-      expect(markdown).to include "<a id=\"locale-en\"></a>\n\n## EN (2)"
+    it 'has no in-document anchors' do
+      expect(markdown).not_to include '<a id='
+      expect(markdown).not_to include '](#'
     end
 
     it 'renders translations as a nested list under their original' do

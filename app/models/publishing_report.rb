@@ -135,12 +135,6 @@ class PublishingReport
 
   def type_label(type) = type.to_s.titleize
 
-  def type_anchor(type) = "type-#{type}"
-
-  def month_anchor(month) = "month-#{month}"
-
-  def locale_anchor(locale) = "locale-#{locale}"
-
   private
 
   def english_and_translation_counts items
