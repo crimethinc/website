@@ -54,6 +54,17 @@ class PublishingReport
     @entries_by_type ||= items_by_type.transform_values { entries_for(it) }
   end
 
+  # Items of every type, grouped by year-month, oldest first.
+  def items_by_month
+    @items_by_month ||= all_items.sort_by { [it.published_at, it.class.name, it.id] }
+                                 .group_by { it.published_at.strftime('%Y-%m') }
+                                 .sort.to_h
+  end
+
+  def entries_by_month
+    @entries_by_month ||= items_by_month.transform_values { entries_for(it) }
+  end
+
   def all_items = items_by_type.values.flatten
 
   def total_count = all_items.size
@@ -63,7 +74,6 @@ class PublishingReport
   end
 
   def totals_by_month
-    items_by_month = all_items.group_by { it.published_at.strftime('%Y-%m') }.sort.to_h
     items_by_month.transform_values { english_and_translation_counts(it) }
   end
 
@@ -119,6 +129,8 @@ class PublishingReport
 
   def type_anchor(type) = "type-#{type}"
 
+  def month_anchor(month) = "month-#{month}"
+
   private
 
   def english_and_translation_counts items
@@ -126,14 +138,15 @@ class PublishingReport
     { english: english_count, translations: items.size - english_count }
   end
 
+  # Keys include the class because items of different types can share ids.
   def entries_for items
-    item_ids     = items.to_set(&:id)
-    translations = items.select { item_ids.include?(it.canonical_id) }
+    item_keys    = items.to_set { [it.class, it.id] }
+    translations = items.select { item_keys.include?([it.class, it.canonical_id]) }
     originals    = items - translations
-    translations_by_original_id = translations.group_by(&:canonical_id)
+    translations_by_original_key = translations.group_by { [it.class, it.canonical_id] }
 
     originals.map do |original|
-      [original, translations_by_original_id.fetch(original.id, [])]
+      [original, translations_by_original_key.fetch([original.class, original.id], [])]
     end
   end
 

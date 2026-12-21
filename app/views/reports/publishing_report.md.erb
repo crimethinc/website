@@ -25,7 +25,7 @@
 | Month | English | Translations |
 |:------|--------:|-------------:|
 <% totals_by_month.each do |month, counts| -%>
-| <%= month %> | <%= counts[:english] %> | <%= counts[:translations] %> |
+| [<%= month %>](#<%= month_anchor(month) %>) | <%= counts[:english] %> | <%= counts[:translations] %> |
 <% end -%>
 
 ### By locale
@@ -44,6 +44,23 @@
 <a id="<%= type_anchor(type) %>"></a>
 
 ## <%= type_label(type) %> (<%= totals_by_type[type][:english] %>/<%= totals_by_type[type][:translations] %>)
+
+<% entries.each do |item, translations| -%>
+- <%= link_to_item(item) %><%= locale_suffix(item) %>
+<% translations.each do |translation| -%>
+  - <%= link_to_item(translation) %><%= locale_suffix(translation) %>
+<% end -%>
+<% end -%>
+<% end -%>
+<% if entries_by_month.any? -%>
+
+---
+<% end -%>
+<% entries_by_month.each do |month, entries| -%>
+
+<a id="<%= month_anchor(month) %>"></a>
+
+## <%= month %> (<%= totals_by_month[month][:english] %>/<%= totals_by_month[month][:translations] %>)
 
 <% entries.each do |item, translations| -%>
 - <%= link_to_item(item) %><%= locale_suffix(item) %>

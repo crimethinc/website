@@ -99,6 +99,31 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#entries_by_month' do
+    it 'groups items of all types by month, oldest first, with translations nested' do
+      article     = create(:article, published_at: Time.zone.parse('2025-01-05'))
+      zine        = create(:zine, :live, published_at: Time.zone.parse('2025-01-03'))
+      translation = create(:article, :spanish, canonical_id: article.id, published_at: Time.zone.parse('2025-01-06'))
+      later       = create(:article, published_at: Time.zone.parse('2025-03-01'))
+
+      report = described_class.new
+
+      expect(report.entries_by_month).to eq(
+        '2025-01' => [[zine, []], [article, [translation]]],
+        '2025-03' => [[later, []]]
+      )
+    end
+
+    it 'does not nest a translation under an item of another type with the same id' do
+      article = create(:article, published_at: Time.zone.parse('2025-01-05'))
+      zine    = create(:zine, :live, :spanish, canonical_id: article.id, published_at: Time.zone.parse('2025-01-06'))
+
+      report = described_class.new
+
+      expect(report.entries_by_month['2025-01']).to eq [[article, []], [zine, []]]
+    end
+  end
+
   describe '#articles_by_page_views' do
     it 'lists articles, translations included, most viewed first' do
       least   = create(:article, page_views: 5)
@@ -159,13 +184,14 @@ RSpec.describe PublishingReport do
       expect(report.filter_descriptions).to eq ['Locales: en, es', 'Tags: Prisons']
     end
 
-    it 'separates totals, sections, and page views with horizontal rules' do
+    it 'separates totals, type sections, month sections, and page views with horizontal rules' do
       sections = markdown.split("\n\n---\n\n")
 
-      expect(sections.size).to eq 3
+      expect(sections.size).to eq 4
       expect(sections[0]).to include '## Totals'
       expect(sections[1]).to include '## Articles (1/0)'
-      expect(sections[2]).to start_with '## Articles by page views'
+      expect(sections[2]).to include '## 2025-01 (1/0)'
+      expect(sections[3]).to start_with '## Articles by page views'
     end
 
     it 'renders tallies' do
@@ -195,6 +221,11 @@ RSpec.describe PublishingReport do
       expect(markdown).to include '## Articles by page views'
       expect(markdown).to include "| 12,345 | [Burn \\[it\\] down](https://crimethinc.com#{article.path}) |  |"
       expect(markdown).to include "| 7 | [A \\| B](https://crimethinc.com#{translation.path}) | ES |"
+    end
+
+    it 'links each month in the tally to its section' do
+      expect(markdown).to include '| [2025-01](#month-2025-01) | 1 | 0 |'
+      expect(markdown).to include "<a id=\"month-2025-01\"></a>\n\n## 2025-01 (1/0)"
     end
 
     it 'renders translations as a nested list under their original' do
