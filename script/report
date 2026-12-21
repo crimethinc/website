@@ -1,0 +1,91 @@
+#!/usr/bin/env ruby
+
+# script/report: Generate a markdown report of published things (articles,
+#                zines, etc) into tmp/, from the template in
+#                app/views/reports/publishing_report.md.erb
+#
+#                With no flags, reports on everything ever published.
+#                Run `script/report --help` for filters.
+
+require 'date'
+require 'fileutils'
+require 'optparse'
+include FileUtils
+
+# path to your application root.
+APP_ROOT = File.expand_path('..', __dir__)
+
+options = {
+  categories: [],
+  locales:    [],
+  output:     'tmp/publishing_report.md',
+  tags:       [],
+  types:      []
+}
+
+OptionParser.new do |parser|
+  parser.banner = 'Usage: script/report [options]'
+
+  parser.on('--year YEAR', Integer, 'Calendar year, e.g. 2026') do |year|
+    options[:from] = Date.new(year, 1, 1)
+    options[:to]   = Date.new(year, 12, 31)
+  end
+
+  parser.on('--month YEAR-MONTH', 'Calendar month, e.g. 2026-03') do |month|
+    first_day      = Date.strptime(month, '%Y-%m')
+    options[:from] = first_day
+    options[:to]   = Date.new(first_day.year, first_day.month, -1)
+  end
+
+  parser.on('--from DATE', 'Start date, inclusive, e.g. 2026-01-01') do |date|
+    options[:from] = Date.iso8601(date)
+  end
+
+  parser.on('--to DATE', 'End date, inclusive, e.g. 2026-06-30') do |date|
+    options[:to] = Date.iso8601(date)
+  end
+
+  parser.on('--types LIST', Array, 'Comma separated, e.g. articles,zines') do |types|
+    options[:types] = types
+  end
+
+  parser.on('--tags LIST', Array, 'Comma separated tag names or slugs') do |tags|
+    options[:tags] = tags
+  end
+
+  parser.on('--categories LIST', Array, 'Comma separated category names or slugs') do |categories|
+    options[:categories] = categories
+  end
+
+  parser.on('--locales LIST', Array, 'Comma separated, e.g. en,es') do |locales|
+    options[:locales] = locales
+  end
+
+  parser.on('--output PATH', "Defaults to #{options[:output]}") do |path|
+    options[:output] = path
+  end
+end.parse!
+
+chdir APP_ROOT do
+  require File.join(APP_ROOT, 'config/environment')
+
+  types = options[:types].presence || PublishingReport::TYPES.keys
+  unknown_types = types.map(&:to_sym) - PublishingReport::TYPES.keys
+  abort "==> Unknown types: #{unknown_types.join(', ')}" if unknown_types.any?
+
+  report = PublishingReport.new(
+    categories: options[:categories],
+    from:       options[:from],
+    locales:    options[:locales],
+    tags:       options[:tags],
+    to:         options[:to],
+    types:      types
+  )
+
+  markdown = report.to_markdown
+
+  mkdir_p File.dirname(options[:output])
+  File.write(options[:output], markdown)
+
+  puts "==> #{report.total_count} published items written to #{options[:output]}"
+end
