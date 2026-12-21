@@ -99,6 +99,18 @@ RSpec.describe PublishingReport do
     end
   end
 
+  describe '#articles_by_page_views' do
+    it 'lists articles, translations included, most viewed first' do
+      least   = create(:article, page_views: 5)
+      most    = create(:article, :spanish, page_views: 500)
+      between = create(:article, page_views: 50)
+
+      report = described_class.new
+
+      expect(report.articles_by_page_views).to eq [most, between, least]
+    end
+  end
+
   describe 'tallies' do
     before do
       create(:article, published_at: Time.zone.parse('2025-01-05'))
@@ -157,6 +169,19 @@ RSpec.describe PublishingReport do
       expect(markdown).to include "\n- [Burn \\[it\\] down](https://crimethinc.com#{article.path})\n"
       expect(markdown).to include '## Zines (1/0)'
       expect(markdown).to include "[Fire](https://crimethinc.com#{zine.path})"
+    end
+
+    it 'renders a table of articles by page views, with locale only for non-English' do
+      article.update!(page_views: 12_345)
+      translation = create(:article, :spanish,
+                           canonical_id: article.id,
+                           page_views:   7,
+                           published_at: Time.zone.parse('2025-01-06'),
+                           title:        'A | B')
+
+      expect(markdown).to include '## Articles by page views'
+      expect(markdown).to include "| 12,345 | [Burn \\[it\\] down](https://crimethinc.com#{article.path}) |  |"
+      expect(markdown).to include "| 7 | [A \\| B](https://crimethinc.com#{translation.path}) | ES |"
     end
 
     it 'renders translations as a nested list under their original' do

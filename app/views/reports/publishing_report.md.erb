@@ -46,3 +46,13 @@
 <% end -%>
 <% end -%>
 <% end -%>
+<% if articles_by_page_views.any? -%>
+
+## Articles by page views
+
+| Page views | Title | Locale |
+|-----------:|:------|:-------|
+<% articles_by_page_views.each do |article| -%>
+| <%= article.page_views.to_i.to_fs(:delimited) %> | <%= link_to_item(article) %> | <%= locale_label(article) %> |
+<% end -%>
+<% end -%>

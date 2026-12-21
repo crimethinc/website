@@ -93,8 +93,19 @@ class PublishingReport
     descriptions
   end
 
+  def articles_by_page_views
+    articles = items_by_type.fetch(:articles, [])
+    articles.sort_by { [-it.page_views.to_i, it.published_at, it.id] }
+  end
+
+  def locale_label item
+    return '' if item.locale == 'en'
+
+    item.locale.upcase
+  end
+
   def link_to_item item
-    title = item.name.to_s.gsub('[', '\[').gsub(']', '\]')
+    title = item.name.to_s.gsub('[', '\[').gsub(']', '\]').gsub('|', '\|')
     "[#{title}](#{SITE_URL}#{item.path})"
   end
 
