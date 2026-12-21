@@ -164,13 +164,17 @@ RSpec.describe PublishingReport do
 
       expect(sections.size).to eq 3
       expect(sections[0]).to include '## Totals'
-      expect(sections[1]).to start_with '## Articles (1/0)'
+      expect(sections[1]).to include '## Articles (1/0)'
       expect(sections[2]).to start_with '## Articles by page views'
     end
 
     it 'renders tallies' do
       expect(markdown).to include '| Type | English | Translations |'
-      expect(markdown).to include '| Articles | 1 | 0 |'
+    end
+
+    it 'links each type in the tally to its section' do
+      expect(markdown).to include '| [Articles](#type-articles) | 1 | 0 |'
+      expect(markdown).to include "<a id=\"type-articles\"></a>\n\n## Articles (1/0)"
     end
 
     it 'renders a section of links per type' do

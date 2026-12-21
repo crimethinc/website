@@ -117,6 +117,8 @@ class PublishingReport
 
   def type_label(type) = type.to_s.titleize
 
+  def type_anchor(type) = "type-#{type}"
+
   private
 
   def english_and_translation_counts items

@@ -17,7 +17,7 @@
 | Type | English | Translations |
 |:-----|--------:|-------------:|
 <% totals_by_type.each do |type, counts| -%>
-| <%= type_label(type) %> | <%= counts[:english] %> | <%= counts[:translations] %> |
+| [<%= type_label(type) %>](#<%= type_anchor(type) %>) | <%= counts[:english] %> | <%= counts[:translations] %> |
 <% end -%>
 
 ### By month
@@ -40,6 +40,8 @@
 ---
 <% end -%>
 <% entries_by_type.each do |type, entries| -%>
+
+<a id="<%= type_anchor(type) %>"></a>
 
 ## <%= type_label(type) %> (<%= totals_by_type[type][:english] %>/<%= totals_by_type[type][:translations] %>)
 
