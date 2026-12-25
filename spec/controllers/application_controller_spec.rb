@@ -59,13 +59,13 @@ RSpec.describe ApplicationController do
     it 'renders with a user' do
       session[:user_id] = user.id
 
-      get :destroy, params: { id: 1 }
+      get :destroy, params: { id: user.id }
 
       expect(response).to have_http_status(:ok)
     end
 
     it 'is false with no user' do
-      get :destroy, params: { id: 1 }
+      get :destroy, params: { id: user.id }
 
       expect(response).to have_http_status(:found)
     end
