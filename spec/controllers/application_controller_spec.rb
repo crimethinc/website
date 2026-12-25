@@ -55,19 +55,23 @@ RSpec.describe ApplicationController do
     end
   end
 
+  # FIXME: `authorize` should be tested in a AdminController requests spec
   describe '#authorize' do
-    it 'renders with a user' do
-      session[:user_id] = user.id
+    subject { response }
 
-      get :destroy, params: { id: user.id }
+    context 'when the user is signed in' do
+      before do
+        session[:user_id] = user.id
+        get :destroy, params: { id: user.id }
+      end
 
-      expect(response).to have_http_status(:ok)
+      it { is_expected.to have_http_status(:ok) }
     end
 
-    it 'is false with no user' do
-      get :destroy, params: { id: user.id }
+    context 'when the user is not signed in' do
+      before { get :destroy, params: { id: user.id } }
 
-      expect(response).to have_http_status(:found)
+      it { is_expected.to have_http_status(:found) }
     end
   end
 
