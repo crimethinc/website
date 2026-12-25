@@ -19,7 +19,7 @@ RSpec.describe Poster do
     it 'returns a URL when front color image is attached' do
       poster = create(:poster)
       poster.image_front_color_image.attach(
-        io:           Rails.root.join('spec/fixtures/files/test_image.jpg').open,
+        io:           file_fixture('test_image.jpg').open,
         filename:     'test.jpg',
         content_type: 'image/jpeg'
       )
