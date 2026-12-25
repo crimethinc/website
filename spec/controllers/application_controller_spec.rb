@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe ApplicationController do
+  let(:user) { create(:user) }
+
   controller do
     before_action :authorize, only: [:destroy]
     before_action :set_title
@@ -33,8 +35,6 @@ RSpec.describe ApplicationController do
   end
 
   describe '#signed_in?' do
-    let(:user) { create(:user) }
-
     after do
       Current.user = nil
     end
@@ -56,8 +56,6 @@ RSpec.describe ApplicationController do
   end
 
   describe '#authorize' do
-    let(:user) { create(:user) }
-
     it 'renders with a user' do
       session[:user_id] = user.id
 
