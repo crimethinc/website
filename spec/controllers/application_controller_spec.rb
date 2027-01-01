@@ -39,18 +39,16 @@ RSpec.describe ApplicationController do
       Current.user = nil
     end
 
-    it 'is true with a user' do
-      session[:user_id] = user.id
+    context 'when user is signed in' do
+      before do
+        session[:user_id] = user.id
+      end
 
-      get :index
-
-      expect(controller).to be_signed_in
+      it { is_expected.to be_signed_in }
     end
 
-    it 'is false with no user' do
-      get :index
-
-      expect(controller).not_to be_signed_in
+    context 'when user is not signed in' do
+      it { is_expected.not_to be_signed_in }
     end
   end
 
