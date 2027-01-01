@@ -33,7 +33,7 @@ RSpec.describe ApplicationController do
   end
 
   describe '#signed_in?' do
-    let(:user) { User.create(username: 'example', password: 'x' * 30) }
+    let(:user) { create(:user) }
 
     after do
       Current.user = nil
@@ -55,7 +55,7 @@ RSpec.describe ApplicationController do
   end
 
   describe '#authorize' do
-    let(:user) { User.create(username: 'example', password: 'x' * 30) }
+    let(:user) { create(:user) }
 
     it 'renders with a user' do
       session[:user_id] = user.id
